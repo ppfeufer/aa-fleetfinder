@@ -30,6 +30,8 @@ ______________________________________________________________________
   - [Step 4: Finalizing the Installation](#step-4-finalizing-the-installation)
   - [Step 4: Setup Permissions](#step-4-setup-permissions)
 - [Changelog](#changelog)
+  - [4.2.0 - 2026-10-04](#420---2026-10-04)
+    - [Changed](#changed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -109,9 +111,27 @@ Now it's time to set up access permissions for your new Fleetfinder module.
 | `access_fleetfinder` | Can access the Fleetfinder module | Your line members should have this permission, together with everyone you want to have access to he module. |
 | `manage_fleets`      | Can manage fleets                 | Everyone with this permission can open and edit fleets                                                      |
 
+<!-- changelog:generated:start -->
+
 ## Changelog<a name="changelog"></a>
 
-See [CHANGELOG.md](https://github.com/ppfeufer/aa-fleetfinder/blob/master/CHANGELOG.md)
+### [4.2.0](https://github.com/ppfeufer/aa-fleetfinder/compare/v4.1.0...v4.2.0) - 2026-10-04<a name="420---2026-10-04"></a>
+
+> [!IMPORTANT]
+>
+> **This version needs Alliance Auth v5.5.0 or newer!**
+>
+> Please make sure to update your Alliance Auth instance **before** you install this
+> version; otherwise, an update to Alliance Auth will be pulled in unsupervised.
+
+#### Changed<a name="changed"></a>
+
+- Switch to `httpx2`
+- Translations updated
+
+See the [full changelog](https://github.com/ppfeufer/aa-fleetfinder/blob/master/CHANGELOG.md).
+
+<!-- changelog:generated:end -->
 
 ## Translation Status<a name="translation-status"></a>
 
