@@ -37,6 +37,12 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [4.3.0] - 2026-12-07
+
+### Removed
+
+- Support for Python 3.11
+
 ## [4.2.0] - 2026-10-04
 
 > [!IMPORTANT]
@@ -817,7 +823,8 @@ App forked from [Dreadbomb/aa-fleet]
 [4.0.1]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.0.0...v4.0.1 "v4.0.1"
 [4.1.0]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.0.1...v4.1.0 "v4.1.0"
 [4.2.0]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.1.0...v4.2.0 "v4.2.0"
+[4.3.0]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.2.0...v4.3.0 "v4.3.0"
 [dreadbomb/aa-fleet]: https://github.com/Dreadbomb/aa-fleet "Dreadbomb/aa-fleet"
-[in development]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.2.0...HEAD "In Development"
+[in development]: https://github.com/ppfeufer/aa-fleetfinder/compare/v4.3.0...HEAD "In Development"
 [keep a changelog]: http://keepachangelog.com/ "Keep a Changelog"
 [semantic versioning]: http://semver.org/ "Semantic Versioning"

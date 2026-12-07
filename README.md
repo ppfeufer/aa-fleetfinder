@@ -30,8 +30,8 @@ ______________________________________________________________________
   - [Step 4: Finalizing the Installation](#step-4-finalizing-the-installation)
   - [Step 4: Setup Permissions](#step-4-setup-permissions)
 - [Changelog](#changelog)
-  - [4.2.0 - 2026-10-04](#420---2026-10-04)
-    - [Changed](#changed)
+  - [4.3.0 - 2026-12-07](#430---2026-12-07)
+    - [Removed](#removed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
 
 | Requirement                                             | Version constraint |
 | ------------------------------------------------------- | ------------------ |
-| Python                                                  | `>=3.11,<3.15`     |
+| Python                                                  | `>=3.12,<3.15`     |
 | [Alliance Auth](https://pypi.org/project/allianceauth/) | `>=5.5,<6`         |
 
 <!-- requirements:generated:end -->
@@ -69,7 +69,7 @@ ______________________________________________________________________
 Make sure you're in the virtual environment (venv) of your Alliance Auth installation Then install the latest release directly from PyPi.
 
 ```shell
-pip install aa-fleetfinder==4.2.0
+pip install aa-fleetfinder==4.3.0
 ```
 
 ### Step 2: Configure Alliance Auth<a name="step-2-configure-alliance-auth"></a>
@@ -115,19 +115,11 @@ Now it's time to set up access permissions for your new Fleetfinder module.
 
 ## Changelog<a name="changelog"></a>
 
-### [4.2.0](https://github.com/ppfeufer/aa-fleetfinder/compare/v4.1.0...v4.2.0) - 2026-10-04<a name="420---2026-10-04"></a>
+### [4.3.0](https://github.com/ppfeufer/aa-fleetfinder/compare/v4.2.0...v4.3.0) - 2026-12-07<a name="430---2026-12-07"></a>
 
-> [!IMPORTANT]
->
-> **This version needs Alliance Auth v5.5.0 or newer!**
->
-> Please make sure to update your Alliance Auth instance **before** you install this
-> version; otherwise, an update to Alliance Auth will be pulled in unsupervised.
+#### Removed<a name="removed"></a>
 
-#### Changed<a name="changed"></a>
-
-- Switch to `httpx2`
-- Translations updated
+- Support for Python 3.11
 
 See the [full changelog](https://github.com/ppfeufer/aa-fleetfinder/blob/master/CHANGELOG.md).
 
