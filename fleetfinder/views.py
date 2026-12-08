@@ -19,16 +19,18 @@ from django.utils.functional import Promise
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
+# Django ESI
+from esi.decorators import token_required
+from esi.exceptions import HTTPClientError
+from esi.models import Token
+from esi.openapi_clients import EsiOperation
+
 # Alliance Auth
 from allianceauth.eveonline.evelinks.eveimageserver import character_portrait_url
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.framework.api.user import get_all_characters_from_user
 from allianceauth.groupmanagement.models import AuthGroup
 from allianceauth.services.hooks import get_extension_logger
-from esi.decorators import token_required
-from esi.exceptions import HTTPClientError
-from esi.models import Token
-from esi.openapi_clients import EsiOperation
 
 # AA Fleet Finder
 from fleetfinder.models import Fleet

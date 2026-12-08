@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 # Third Party
 from aiopenapi3 import ContentTypeError
 
-# Alliance Auth
+# Django ESI
 from esi.exceptions import HTTPClientError, HTTPNotModified
 
 # AA Fleet Finder

@@ -13,11 +13,13 @@ from celery import shared_task
 # Django
 from django.utils import timezone
 
+# Django ESI
+from esi.exceptions import HTTPClientError
+from esi.models import Token
+
 # Alliance Auth
 from allianceauth.services.hooks import get_extension_logger
 from allianceauth.services.tasks import QueueOnce
-from esi.exceptions import HTTPClientError
-from esi.models import Token
 
 # AA Fleet Finder
 from fleetfinder.models import Fleet
