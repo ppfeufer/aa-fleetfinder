@@ -13,9 +13,11 @@ from unittest.mock import MagicMock, Mock, patch
 from django.urls import reverse
 from django.utils.timezone import now
 
+# Django ESI
+from esi.exceptions import HTTPClientError
+
 # Alliance Auth
 from allianceauth.groupmanagement.models import AuthGroup, Group
-from esi.exceptions import HTTPClientError
 
 # AA Fleet Finder
 from fleetfinder.models import Fleet

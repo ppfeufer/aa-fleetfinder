@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, Mock, patch
 # Django
 from django.utils import timezone
 
-# Alliance Auth
+# Django ESI
 from esi.exceptions import HTTPClientError
 
 # AA Fleet Finder
