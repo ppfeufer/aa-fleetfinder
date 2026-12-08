@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Fleet Finder\n"
 "Report-Msgid-Bugs-To: https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/\n"
-"POT-Creation-Date: 2026-12-07 12:09+0100\n"
+"POT-Creation-Date: 2026-12-08 11:09+0100\n"
 "PO-Revision-Date: 2026-07-06 19:59+0000\n"
 "Last-Translator: SiO4 <hohoit0078@gmail.com>\n"
 "Language-Team: Korean <https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/ko/>\n"
@@ -167,7 +167,7 @@ msgstr ""
 msgid "An unknown error occurred."
 msgstr ""
 
-#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:194
+#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:196
 #, fuzzy
 #| msgid "Join Fleet"
 msgid "Join fleet"
@@ -249,70 +249,70 @@ msgstr "번역가 팀에 참여하세요!"
 msgid "Available fleets"
 msgstr "참가 가능한 함대"
 
-#: fleetfinder/views.py:205
+#: fleetfinder/views.py:207
 #, fuzzy
 #| msgid "View Fleet Details"
 msgid "View fleet details"
 msgstr "함대 세부 내용 보기"
 
-#: fleetfinder/views.py:211
+#: fleetfinder/views.py:213
 #, fuzzy
 #| msgid "Edit Fleet Advert"
 msgid "Edit fleet advert"
 msgstr "함대 광고 수정"
 
-#: fleetfinder/views.py:256
+#: fleetfinder/views.py:258
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {error_detail}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:296 fleetfinder/views.py:493
+#: fleetfinder/views.py:298 fleetfinder/views.py:495
 msgid "<h4>Error!</h4><p>Fleet does not exist or is no longer available.</p>"
 msgstr ""
 
-#: fleetfinder/views.py:454
+#: fleetfinder/views.py:456
 #, python-brace-format
 msgid "<h4>Error!</h4><p>ESI returned the following error: {esi_error}</p>"
 msgstr "<h4>오류!</h4><p>ESI가 다음 오류를 출력함: {esi_error}</p>"
 
-#: fleetfinder/views.py:465
+#: fleetfinder/views.py:467
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {ex}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:530
+#: fleetfinder/views.py:532
 #, python-brace-format
 msgid "Fleet with ID {fleet_id} does not exist."
 msgstr ""
 
-#: fleetfinder/views.py:541
+#: fleetfinder/views.py:543
 #, python-brace-format
 msgid "Error retrieving fleet composition: {ex}"
 msgstr ""
 
-#: fleetfinder/views.py:577
+#: fleetfinder/views.py:579
 msgid "Method not allowed"
 msgstr ""
 
-#: fleetfinder/views.py:588
+#: fleetfinder/views.py:590
 msgid "Member ID required"
 msgstr ""
 
-#: fleetfinder/views.py:609
+#: fleetfinder/views.py:611
 #, fuzzy
 #| msgid "Fleet Invitation"
 msgid "Fleet not found"
 msgstr "함대 초대"
 
-#: fleetfinder/views.py:614
+#: fleetfinder/views.py:616
 msgid "Invalid request data"
 msgstr ""
 
-#: fleetfinder/views.py:620
+#: fleetfinder/views.py:622
 msgid "Member not found in fleet"
 msgstr ""
 
-#: fleetfinder/views.py:629
+#: fleetfinder/views.py:631
 #, python-brace-format
 msgid "An ESI error occurred: {ex}"
 msgstr ""
