@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Fleet Finder\n"
 "Report-Msgid-Bugs-To: https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/\n"
-"POT-Creation-Date: 2026-12-07 12:09+0100\n"
+"POT-Creation-Date: 2026-12-08 11:09+0100\n"
 "PO-Revision-Date: 2026-07-06 20:00+0000\n"
 "Last-Translator: Karl Yin <yinxiangbo@me.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/zh_Hans/>\n"
@@ -165,7 +165,7 @@ msgstr "踢除舰队成员"
 msgid "An unknown error occurred."
 msgstr "有未知错误."
 
-#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:194
+#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:196
 msgid "Join fleet"
 msgstr "加入舰队"
 
@@ -237,64 +237,64 @@ msgstr "加入我们的翻译团队吧！"
 msgid "Available fleets"
 msgstr "可用的舰队"
 
-#: fleetfinder/views.py:205
+#: fleetfinder/views.py:207
 msgid "View fleet details"
 msgstr "查看船队详情"
 
-#: fleetfinder/views.py:211
+#: fleetfinder/views.py:213
 msgid "Edit fleet advert"
 msgstr "编辑舰队宣传信息"
 
-#: fleetfinder/views.py:256
+#: fleetfinder/views.py:258
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {error_detail}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:296 fleetfinder/views.py:493
+#: fleetfinder/views.py:298 fleetfinder/views.py:495
 msgid "<h4>Error!</h4><p>Fleet does not exist or is no longer available.</p>"
 msgstr "<h4>错误！</h4><p>舰队不存在或不可用</p>"
 
-#: fleetfinder/views.py:454
+#: fleetfinder/views.py:456
 #, python-brace-format
 msgid "<h4>Error!</h4><p>ESI returned the following error: {esi_error}</p>"
 msgstr "<h4>错误!</h4><p>ESI返回如下错误:{esi_error}</p>"
 
-#: fleetfinder/views.py:465
+#: fleetfinder/views.py:467
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {ex}</p>"
 msgstr "<h4>错误</h4><p>创建舰队出错:{ex}</p>"
 
-#: fleetfinder/views.py:530
+#: fleetfinder/views.py:532
 #, python-brace-format
 msgid "Fleet with ID {fleet_id} does not exist."
 msgstr "{fleet_id}的舰队不存在."
 
-#: fleetfinder/views.py:541
+#: fleetfinder/views.py:543
 #, python-brace-format
 msgid "Error retrieving fleet composition: {ex}"
 msgstr ""
 
-#: fleetfinder/views.py:577
+#: fleetfinder/views.py:579
 msgid "Method not allowed"
 msgstr ""
 
-#: fleetfinder/views.py:588
+#: fleetfinder/views.py:590
 msgid "Member ID required"
 msgstr "需要成员ID"
 
-#: fleetfinder/views.py:609
+#: fleetfinder/views.py:611
 msgid "Fleet not found"
 msgstr "舰队没有找到"
 
-#: fleetfinder/views.py:614
+#: fleetfinder/views.py:616
 msgid "Invalid request data"
 msgstr ""
 
-#: fleetfinder/views.py:620
+#: fleetfinder/views.py:622
 msgid "Member not found in fleet"
 msgstr ""
 
-#: fleetfinder/views.py:629
+#: fleetfinder/views.py:631
 #, python-brace-format
 msgid "An ESI error occurred: {ex}"
 msgstr ""
