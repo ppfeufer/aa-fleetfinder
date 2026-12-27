@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Fleet Finder\n"
 "Report-Msgid-Bugs-To: https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/\n"
-"POT-Creation-Date: 2026-12-07 12:09+0100\n"
+"POT-Creation-Date: 2026-12-27 16:14+0100\n"
 "PO-Revision-Date: 2026-07-20 10:25+0000\n"
 "Last-Translator: Hugo REGIBO <hugo@hugoregibo.be>\n"
 "Language-Team: French <https://weblate.ppfeufer.de/projects/alliance-auth-apps/aa-fleetfinder/fr/>\n"
@@ -36,6 +36,12 @@ msgstr "Recherche de Flotte"
 #: fleetfinder/models.py:28
 msgid "Can access the Fleet Finder app"
 msgstr "Peut accéder à l'application Recherche de Flotte"
+
+#: fleetfinder/models.py:29
+#, fuzzy
+#| msgid "Create fleet"
+msgid "Can manage fleets"
+msgstr "Créer une flotte"
 
 #: fleetfinder/models.py:44
 msgid "FC is not in the registered fleet anymore or fleet is no longer available."
@@ -167,7 +173,7 @@ msgstr "Exclure le membre de la flotte"
 msgid "An unknown error occurred."
 msgstr "Une erreur inconnue s'est produite."
 
-#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:194
+#: fleetfinder/templates/fleetfinder/join-fleet.html:6 fleetfinder/views.py:205
 msgid "Join fleet"
 msgstr "Rejoindre la flotte"
 
@@ -242,66 +248,66 @@ msgstr "Rejoignez notre équipe de traducteurs !"
 msgid "Available fleets"
 msgstr "Flottes disponible"
 
-#: fleetfinder/views.py:205
+#: fleetfinder/views.py:216
 msgid "View fleet details"
 msgstr "Voir les détails de la flotte"
 
-#: fleetfinder/views.py:211
+#: fleetfinder/views.py:222
 msgid "Edit fleet advert"
 msgstr "Editer l'annonce de flotte"
 
-#: fleetfinder/views.py:256
+#: fleetfinder/views.py:270
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {error_detail}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:296 fleetfinder/views.py:493
+#: fleetfinder/views.py:313 fleetfinder/views.py:523
 msgid "<h4>Error!</h4><p>Fleet does not exist or is no longer available.</p>"
 msgstr ""
 
-#: fleetfinder/views.py:454
+#: fleetfinder/views.py:481
 #, python-brace-format
 msgid "<h4>Error!</h4><p>ESI returned the following error: {esi_error}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:465
+#: fleetfinder/views.py:492
 #, python-brace-format
 msgid "<h4>Error!</h4><p>There was an error creating the fleet: {ex}</p>"
 msgstr ""
 
-#: fleetfinder/views.py:530
+#: fleetfinder/views.py:563
 #, python-brace-format
 msgid "Fleet with ID {fleet_id} does not exist."
 msgstr "La flotte d'ID {fleet_id} n'existe pas."
 
-#: fleetfinder/views.py:541
+#: fleetfinder/views.py:578
 #, python-brace-format
 msgid "Error retrieving fleet composition: {ex}"
 msgstr "Erreur de récupération de la composition de la flotte : {ex}"
 
-#: fleetfinder/views.py:577
+#: fleetfinder/views.py:617
 msgid "Method not allowed"
 msgstr "Méthode non autorisée"
 
-#: fleetfinder/views.py:588
+#: fleetfinder/views.py:628
 msgid "Member ID required"
 msgstr "ID de membre requis"
 
-#: fleetfinder/views.py:609
+#: fleetfinder/views.py:649
 #, fuzzy
 #| msgid "Fleet composition"
 msgid "Fleet not found"
 msgstr "Composition de flotte"
 
-#: fleetfinder/views.py:614
+#: fleetfinder/views.py:654
 msgid "Invalid request data"
 msgstr "Demande de données invalide"
 
-#: fleetfinder/views.py:620
+#: fleetfinder/views.py:660
 msgid "Member not found in fleet"
 msgstr "Membre non trouvé dans la flotte"
 
-#: fleetfinder/views.py:629
+#: fleetfinder/views.py:669
 #, fuzzy, python-brace-format
 #| msgid "An unknown error occurred."
 msgid "An ESI error occurred: {ex}"
