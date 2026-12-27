@@ -18,11 +18,12 @@ from esi.exceptions import HTTPClientError
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import AuthGroup, Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Fleet Finder
 from fleetfinder.models import Fleet
-from fleetfinder.tests import BaseTestCase
-from fleetfinder.tests.utils import create_fake_user, random_id
+from fleetfinder.tests import random_id
 from fleetfinder.views import (
     _get_and_validate_fleet,
     ajax_fleet_kick_member,
@@ -55,7 +56,7 @@ def _dt_to_iso(dt: datetime.datetime) -> str:
     return r
 
 
-class FleetfinderTestViews(BaseTestCase):
+class FleetfinderTestViews(NoSocketsTestCase):
     """
     Base test case for Fleet Finder views.
     This class sets up the necessary users and fleet ID for testing.
@@ -76,15 +77,47 @@ class FleetfinderTestViews(BaseTestCase):
         cls.id_character_with_manage_perms = random_id()
         cls.id_character_with_basic_acces_perms = random_id()
 
-        cls.user_with_manage_perms = create_fake_user(
-            character_id=cls.id_character_with_manage_perms,
-            character_name="Jean Luc Picard",
-            permissions=["fleetfinder.access_fleetfinder", "fleetfinder.manage_fleets"],
+        cls.user_with_manage_perms = AuthUtils.create_user(
+            username="Jean Luc Picard",
         )
-        cls.user_with_basic_acces_perms = create_fake_user(
+        AuthUtils.add_main_character_2(
+            user=cls.user_with_manage_perms,
+            name="Jean Luc Picard",
+            character_id=cls.id_character_with_manage_perms,
+            corp_id=2001,
+            corp_name="United Federation of Planets",
+            corp_ticker="UFP",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        manage_permissions = [
+            AuthUtils.get_permission_by_name(perm="fleetfinder.access_fleetfinder"),
+            AuthUtils.get_permission_by_name(perm="fleetfinder.manage_fleets"),
+        ]
+        cls.user_with_manage_perms = AuthUtils.add_permissions_to_user(
+            perms=manage_permissions,
+            user=cls.user_with_manage_perms,
+        )
+
+        cls.user_with_basic_acces_perms = AuthUtils.create_user(
+            username="William Riker",
+        )
+        AuthUtils.add_main_character_2(
+            user=cls.user_with_basic_acces_perms,
+            name="William Riker",
             character_id=cls.id_character_with_basic_acces_perms,
-            character_name="William Riker",
-            permissions=["fleetfinder.access_fleetfinder"],
+            corp_id=2001,
+            corp_name="United Federation of Planets",
+            corp_ticker="UFP",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        access_permission = AuthUtils.get_permission_by_name(
+            perm="fleetfinder.access_fleetfinder"
+        )
+        cls.user_with_basic_acces_perms = AuthUtils.add_permissions_to_user(
+            perms=[access_permission],
+            user=cls.user_with_basic_acces_perms,
         )
 
         cls.fleet_created_at = now()
@@ -549,8 +582,8 @@ class TestJoinFleetView(FleetfinderTestViews):
         mock_request.user.groups.all.return_value = []
         mock_request.user.__str__.return_value = "test_user"
         mock_characters = [
-            MagicMock(character_name="Char1"),
-            MagicMock(character_name="Char2"),
+            MagicMock(character_name="Jean Luc Picard"),
+            MagicMock(character_name="William Riker"),
         ]
 
         with (
@@ -607,7 +640,7 @@ class TestSaveFleetView(FleetfinderTestViews):
         post_data = {
             "character_id": "12345",
             "free_move": "on",
-            "name": "Test Fleet",
+            "name": "USS Enterprise",
             "groups": ["1", "2"],
         }
         mock_request.POST = MagicMock()
@@ -703,7 +736,7 @@ class TestSaveFleetView(FleetfinderTestViews):
         post_data = {
             "character_id": "12345",
             "free_move": "on",
-            "name": "Test Fleet",
+            "name": "USS Enterprise",
             "groups": ["1", "2"],
         }
         mock_request.POST = MagicMock()
@@ -748,7 +781,7 @@ class TestSaveFleetView(FleetfinderTestViews):
         post_data = {
             "character_id": "12345",
             "free_move": "on",
-            "name": "Test Fleet",
+            "name": "USS Enterprise",
             "groups": ["1", "2"],
         }
         mock_request.POST = MagicMock()
@@ -889,7 +922,7 @@ class TestFleetDetailsView(FleetfinderTestViews):
         url = reverse("fleetfinder:fleet_details", args=[self.fleet_id])
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, HTTPStatus.FOUND)
+        self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
 
     def test_fleet_redirects_to_dashboard_if_not_found(self):
         """
@@ -1158,7 +1191,10 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         ):
             mock_get.return_value = MagicMock(fleet_commander=MagicMock(character_id=1))
             response = ajax_fleet_kick_member(mock_request, fleet_id=1)
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            first=response.status_code,
+            second=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
         self.assertEqual(
             json.loads(response.content),
             {

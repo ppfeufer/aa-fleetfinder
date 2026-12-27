@@ -109,10 +109,11 @@ def _close_esi_fleet(fleet: Fleet, reason: str) -> None:
     """
 
     logger.info(
-        msg=(
-            f'Fleet "{fleet.name}" of {fleet.fleet_commander} (ESI ID: {fleet.fleet_id}) » '
-            f"Closing: {reason}"
-        )
+        'Fleet "%s" of %s (ESI ID: %s) » Closing: %s',
+        fleet.name,
+        fleet.fleet_commander,
+        fleet.fleet_id,
+        reason,
     )
 
     fleet.delete()
@@ -188,10 +189,10 @@ def _get_fleet_aggregate(fleet_infos: list) -> dict:
 
     counts = {}
 
-    logger.debug(f"Fleet infos for aggregation: {fleet_infos}")
+    logger.debug("Fleet infos for aggregation: %s", fleet_infos)
 
     for member in fleet_infos:
-        logger.debug(f"Processing member for aggregation: {member}")
+        logger.debug("Processing member for aggregation: %s", member)
 
         # Extract the ship type name from the member information
         type_ = member.get("ship_type_name")
@@ -391,7 +392,7 @@ def check_fleet_adverts() -> None:
         return
 
     # Log the number of fleets to be processed
-    logger.info(f"Processing {fleets.count()} registered fleets...")
+    logger.info("Processing %s registered fleets...", fleets.count())
 
     # Process each fleet individually
     for fleet in fleets:
@@ -418,13 +419,13 @@ def _fetch_chunk(ids: list) -> list:
     try:
         result = ESIHandler.result(operation, use_etag=False)
 
-        logger.debug(f"Fetched {len(result)} names for {len(ids)} IDs.")
-        logger.debug(f"Result: {result}")
+        logger.debug("Fetched %s names for %s IDs.", len(result), len(ids))
+        logger.debug("Result: %s", result)
 
         return result
     except Exception:  # pylint: disable=broad-exception-caught
         if len(ids) == 1:
-            logger.warning(f"Dropping ID {ids[0]}: failed to fetch name.")
+            logger.warning("Dropping ID %s: failed to fetch name.", ids[0])
 
             return []
 
@@ -488,7 +489,7 @@ def get_fleet_composition(fleet_id: int) -> FleetViewAggregate | None:
         fleet = Fleet.objects.get(fleet_id=fleet_id)
     except Fleet.DoesNotExist as exc:
         # Log and raise an error if the fleet does not exist
-        logger.error(f"Fleet with ID {fleet_id} not found")
+        logger.error("Fleet with ID %s not found", fleet_id)
 
         raise Fleet.DoesNotExist(f"Fleet with ID {fleet_id} not found.") from exc
 
@@ -512,11 +513,15 @@ def get_fleet_composition(fleet_id: int) -> FleetViewAggregate | None:
         fleet_infos = ESIHandler.result(operation, use_etag=False)
     except Exception as exc:  # pylint: disable=broad-exception-caught
         # Log and raise an error if fleet composition retrieval fails
-        logger.error(f"Failed to get fleet composition for fleet {fleet_id}: {exc}")
+        logger.error(
+            "Failed to get fleet composition for fleet %s: %s",
+            fleet_id,
+            exc,
+        )
 
         raise RuntimeError(exc) from exc
 
-    logger.debug(f"Fleet infos: {fleet_infos}")
+    logger.debug("Fleet infos: %s", fleet_infos)
 
     # Extract all unique IDs (character, solar system, and ship type) for name resolution
     all_ids = {
@@ -543,12 +548,12 @@ def get_fleet_composition(fleet_id: int) -> FleetViewAggregate | None:
         results = _fetch_chunk(chunk)
         ids_to_name.extend(results)
 
-    logger.debug(f"Fetched names for {len(ids_to_name)} IDs.")
+    logger.debug("Fetched names for %s IDs.", len(ids_to_name))
 
     # Create a lookup dictionary for resolving names
     name_lookup = _make_name_lookup(ids_to_name)
 
-    logger.debug(f"Name lookup: {name_lookup}")
+    logger.debug("Name lookup: %s", name_lookup)
 
     # Add detailed information to each fleet member
     member_in_fleet = [
@@ -563,7 +568,7 @@ def get_fleet_composition(fleet_id: int) -> FleetViewAggregate | None:
         for member in fleet_infos
     ]
 
-    logger.debug(f"Member in fleet after processing: {member_in_fleet}")
+    logger.debug("Member in fleet after processing: %s", member_in_fleet)
 
     # Return the fleet composition and aggregate data
     return FleetViewAggregate(

@@ -43,7 +43,10 @@ logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 
 @login_required()
-@permission_required(perm="fleetfinder.access_fleetfinder")
+@permission_required(
+    perm="fleetfinder.access_fleetfinder",
+    raise_exception=True,
+)
 def _get_and_validate_fleet(token: Token, character_id: int) -> EsiOperation:
     """
     Get fleet information and validate fleet commander permissions
@@ -63,15 +66,15 @@ def _get_and_validate_fleet(token: Token, character_id: int) -> EsiOperation:
         )
         fleet_result = ESIHandler.result(operation, use_etag=False)
     except HTTPClientError as ex:
-        logger.debug(f"ESI fleet cannot be retrieved: {str(ex)}", exc_info=True)
+        logger.debug("ESI fleet cannot be retrieved: %s", str(ex), exc_info=True)
 
         raise ValueError("Fleet not found") from ex
     except Exception as ex:
-        logger.debug(f"Error retrieving fleet from ESI: {str(ex)}", exc_info=True)
+        logger.debug("Error retrieving fleet from ESI: %s", str(ex), exc_info=True)
 
         raise RuntimeError(f"Error retrieving fleet from ESI: {str(ex)}") from ex
 
-    logger.debug(f"Fleet result: {fleet_result}")
+    logger.debug("Fleet result: %s", fleet_result)
 
     fleet_id = fleet_result.fleet_id
     fleet_boss_id = fleet_result.fleet_boss_id
@@ -90,7 +93,10 @@ def _get_and_validate_fleet(token: Token, character_id: int) -> EsiOperation:
 
 
 @login_required()
-@permission_required(perm="fleetfinder.access_fleetfinder")
+@permission_required(
+    perm="fleetfinder.access_fleetfinder",
+    raise_exception=True,
+)
 def dashboard(request):
     """
     Dashboard view
@@ -111,7 +117,10 @@ def dashboard(request):
 
 
 @login_required()
-@permission_required(perm="fleetfinder.access_fleetfinder")
+@permission_required(
+    perm="fleetfinder.access_fleetfinder",
+    raise_exception=True,
+)
 def ajax_dashboard(request) -> JsonResponse:  # pylint: disable=too-many-locals
     """
     Ajax :: Dashboard information
@@ -232,7 +241,10 @@ def ajax_dashboard(request) -> JsonResponse:  # pylint: disable=too-many-locals
 
 
 @login_required()
-@permission_required(perm="fleetfinder.manage_fleets")
+@permission_required(
+    perm="fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 @token_required(scopes=("esi-fleets.read_fleet.v1", "esi-fleets.write_fleet.v1"))
 def create_fleet(request, token):
     """
@@ -249,7 +261,7 @@ def create_fleet(request, token):
     except (HTTPClientError, ValueError) as ex:
         error_detail = str(ex)
 
-        logger.debug(f"Error during fleet creation: {error_detail}", exc_info=True)
+        logger.debug("Error during fleet creation: %s", error_detail, exc_info=True)
 
         messages.error(
             request,
@@ -276,7 +288,10 @@ def create_fleet(request, token):
 
 
 @login_required()
-@permission_required(perm="fleetfinder.manage_fleets")
+@permission_required(
+    perm="fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 def edit_fleet(request, fleet_id):
     """
     Fleet edit view
@@ -289,7 +304,7 @@ def edit_fleet(request, fleet_id):
     try:
         fleet = Fleet.objects.get(fleet_id=fleet_id)
     except Fleet.DoesNotExist:
-        logger.debug(f"Fleet with ID {fleet_id} does not exist.")
+        logger.debug("Fleet with ID %s does not exist.", fleet_id)
 
         messages.error(
             request,
@@ -310,7 +325,7 @@ def edit_fleet(request, fleet_id):
         "fleet": fleet,
     }
 
-    logger.debug(f"Context for fleet edit: {context}")
+    logger.debug("Context for fleet edit: %s", context)
     logger.info(msg=f"Fleet {fleet_id} edit view by {request.user}")
 
     return render(
@@ -321,7 +336,10 @@ def edit_fleet(request, fleet_id):
 
 
 @login_required()
-@permission_required(perm="fleetfinder.access_fleetfinder")
+@permission_required(
+    perm="fleetfinder.access_fleetfinder",
+    raise_exception=True,
+)
 def join_fleet(request, fleet_id):
     """
     Join fleet view
@@ -362,7 +380,10 @@ def join_fleet(request, fleet_id):
 
 
 @login_required()
-@permission_required("fleetfinder.manage_fleets")
+@permission_required(
+    "fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 def save_fleet(request):
     """
     Save fleet
@@ -440,14 +461,18 @@ def save_fleet(request):
         "groups": request.POST.getlist("groups", []),
     }
 
-    logger.debug(f"Form data for fleet creation: {form_data}")
+    logger.debug("Form data for fleet creation: %s", form_data)
 
     try:
         _edit_or_create_fleet(**form_data)
     except HTTPClientError as ex:
         esi_error = str(ex)
 
-        logger.debug(f"ESI returned 404 for fleet creation: {esi_error}", exc_info=True)
+        logger.debug(
+            "ESI returned 404 for fleet creation: %s",
+            esi_error,
+            exc_info=True,
+        )
 
         messages.error(
             request,
@@ -458,7 +483,7 @@ def save_fleet(request):
             ),
         )
     except ValueError as ex:
-        logger.debug(f"Value error during fleet creation: {ex}", exc_info=True)
+        logger.debug("Value error during fleet creation: %s", ex, exc_info=True)
 
         messages.error(
             request,
@@ -473,7 +498,10 @@ def save_fleet(request):
 
 
 @login_required()
-@permission_required(perm="fleetfinder.manage_fleets")
+@permission_required(
+    perm="fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 def fleet_details(request, fleet_id):
     """
     Fleet details view
@@ -486,7 +514,7 @@ def fleet_details(request, fleet_id):
     try:
         fleet = Fleet.objects.get(fleet_id=fleet_id)
     except Fleet.DoesNotExist:
-        logger.debug(f"Fleet with ID {fleet_id} does not exist.")
+        logger.debug("Fleet with ID %s does not exist.", fleet_id)
 
         messages.error(
             request,
@@ -511,7 +539,10 @@ def fleet_details(request, fleet_id):
 
 
 @login_required()
-@permission_required(perm="fleetfinder.manage_fleets")
+@permission_required(
+    perm="fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 def ajax_fleet_details(
     request, fleet_id  # pylint: disable=unused-argument
 ) -> JsonResponse:
@@ -525,7 +556,7 @@ def ajax_fleet_details(
     try:
         fleet = get_fleet_composition(fleet_id)
     except Fleet.DoesNotExist:
-        logger.debug(f"Fleet with ID {fleet_id} does not exist.")
+        logger.debug("Fleet with ID %s does not exist.", fleet_id)
 
         return JsonResponse(
             data={
@@ -536,7 +567,11 @@ def ajax_fleet_details(
             safe=False,
         )
     except RuntimeError as ex:
-        logger.debug(f"Error retrieving fleet composition: {str(ex)}", exc_info=True)
+        logger.debug(
+            "Error retrieving fleet composition: %s",
+            str(ex),
+            exc_info=True,
+        )
 
         return JsonResponse(
             data={
@@ -559,7 +594,10 @@ def ajax_fleet_details(
 
 
 @login_required()
-@permission_required(perm="fleetfinder.manage_fleets")
+@permission_required(
+    perm="fleetfinder.manage_fleets",
+    raise_exception=True,
+)
 def ajax_fleet_kick_member(  # pylint: disable=too-many-return-statements
     request: WSGIRequest, fleet_id: int
 ) -> JsonResponse:
@@ -591,7 +629,7 @@ def ajax_fleet_kick_member(  # pylint: disable=too-many-return-statements
                 status=HTTPStatus.BAD_REQUEST,
             )
 
-        logger.debug(f"Request data for kicking member: {data}")
+        logger.debug("Request data for kicking member: %s", data)
 
         token = Token.get_token(
             character_id=fleet.fleet_commander.character_id,
@@ -623,7 +661,7 @@ def ajax_fleet_kick_member(  # pylint: disable=too-many-return-statements
                 status=HTTPStatus.NOT_FOUND,
             )
 
-        logger.debug(f"ESI error while kicking member: {str(ex)}", exc_info=True)
+        logger.debug("ESI error while kicking member: %s", str(ex), exc_info=True)
 
         return JsonResponse(
             data={

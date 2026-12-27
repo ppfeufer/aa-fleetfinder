@@ -19,7 +19,7 @@ from allianceauth.services.hooks import get_extension_logger
 # AA Fleet Finder
 from fleetfinder.providers.applogger import AppLogger
 
-logger = AppLogger(my_logger=get_extension_logger(__name__))
+logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 
 class ESIHandler:
@@ -56,7 +56,10 @@ class ESIHandler:
         :rtype: tuple[Any, Response] | Any
         """
 
-        logger.debug(f"Handling ESI operation: {operation.operation.operationId}")
+        logger.debug(
+            "Handling ESI operation: %s",
+            operation.operation.operationId,
+        )
 
         try:
             esi_result = operation.result(
@@ -68,7 +71,8 @@ class ESIHandler:
             )
         except HTTPNotModified:
             logger.debug(
-                f"ESI returned 304 Not Modified for operation: {operation.operation.operationId} - Skipping update."
+                "ESI returned 304 Not Modified for operation: %s - Skipping update.",
+                operation.operation.operationId,
             )
 
             esi_result = None
@@ -80,7 +84,9 @@ class ESIHandler:
             esi_result = None
         except HTTPClientError as exc:
             logger.error(
-                msg=f"Error while fetching data from ESI for operation: {operation.operation.operationId} -  {str(exc)}"
+                "Error while fetching data from ESI for operation: %s - %s",
+                operation.operation.operationId,
+                str(exc),
             )
 
             # Re-raise the exception to be handled by the caller

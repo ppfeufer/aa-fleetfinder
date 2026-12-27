@@ -12,12 +12,14 @@ from aiopenapi3 import ContentTypeError
 # Django ESI
 from esi.exceptions import HTTPClientError, HTTPNotModified
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Fleet Finder
 from fleetfinder.providers.esi_handler import ESIHandler
-from fleetfinder.tests import BaseTestCase
 
 
-class TestHandlerEsi(BaseTestCase):
+class TestHandlerEsi(NoSocketsTestCase):
     """
     Test ESI handler functions
     """

@@ -3,6 +3,7 @@ Test user agent header for ESI requests
 """
 
 # Standard Library
+from http import HTTPStatus
 from unittest.mock import MagicMock, patch
 
 # Third Party
@@ -17,6 +18,9 @@ from esi import __version__ as esi_version
 from esi.openapi_clients import ESIClientProvider
 from esi.tests.test_openapi import SPEC_PATH
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Fleet Finder
 from fleetfinder import (
     __app_name_verbose__,
@@ -24,10 +28,9 @@ from fleetfinder import (
     __github_url__,
     __version__,
 )
-from fleetfinder.tests import BaseTestCase
 
 
-class TestUserAgent(BaseTestCase):
+class TestUserAgent(NoSocketsTestCase):
     """
     Test suite for verifying the `User-Agent` header in ESI requests.
     """
@@ -60,7 +63,7 @@ class TestUserAgent(BaseTestCase):
 
         # Mock the HTTP response returned by the `send` method
         send.return_value = httpx2.Response(
-            status_code=200,  # HTTP status code for the response
+            status_code=HTTPStatus.OK,
             json={  # Mocked JSON response body
                 "players": 1234,
                 "server_version": "1234",

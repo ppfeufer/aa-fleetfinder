@@ -10,13 +10,14 @@ from django.urls import reverse
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Fleet Finder
-from fleetfinder.tests import BaseTestCase
-from fleetfinder.tests.utils import create_fake_user, random_id
+from fleetfinder.tests import random_id
 
 
-class TestAccess(BaseTestCase):
+class TestAccess(NoSocketsTestCase):
     """
     Testing module access
     """
@@ -29,23 +30,44 @@ class TestAccess(BaseTestCase):
 
         super().setUpClass()
 
-        cls.group = Group.objects.create(name="Superhero")
+        cls.group = Group.objects.create(name="Starfleet Officers")
 
         # User cannot access fleetfinder
-        cls.user_1001 = create_fake_user(
-            character_id=random_id(), character_name="Peter Parker"
+        cls.user_1001 = AuthUtils.create_user(username="Miles O'Brien")
+        AuthUtils.add_main_character_2(
+            user=cls.user_1001,
+            name="Miles O'Brien",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="United Federation of Planets",
+            corp_ticker="UFP",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
         )
 
         # User can access fleetfinder
-        cls.user_1002 = create_fake_user(
+        cls.user_1002 = AuthUtils.create_user(username="Jean Luc Picard")
+        AuthUtils.add_main_character_2(
+            user=cls.user_1002,
+            name="Jean Luc Picard",
             character_id=random_id(),
-            character_name="Bruce Wayne",
-            permissions=["fleetfinder.access_fleetfinder"],
+            corp_id=2001,
+            corp_name="United Federation of Planets",
+            corp_ticker="UFP",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        permission = AuthUtils.get_permission_by_name(
+            perm="fleetfinder.access_fleetfinder"
+        )
+        cls.user_1002 = AuthUtils.add_permissions_to_user(
+            perms=[permission],
+            user=cls.user_1002,
         )
 
     def test_has_no_access(self):
         """
-        Test that a user without access gets a 302
+        Test that a user without access gets a 403
 
         :return:
         """
@@ -57,7 +79,7 @@ class TestAccess(BaseTestCase):
         res = self.client.get(path=reverse(viewname="fleetfinder:dashboard"))
 
         # then
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_has_access(self):
         """
