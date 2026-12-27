@@ -26,7 +26,7 @@ class General(models.Model):
         default_permissions = ()
         permissions = (
             ("access_fleetfinder", _("Can access the Fleet Finder app")),
-            ("manage_fleets", "Can manage fleets"),
+            ("manage_fleets", _("Can manage fleets")),
         )
 
 

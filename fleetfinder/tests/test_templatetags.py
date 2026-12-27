@@ -2,12 +2,14 @@
 Test the apps' template tags
 """
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Fleet Finder
 from fleetfinder.templatetags.fleetfinder import get_item
-from fleetfinder.tests import BaseTestCase
 
 
-class TestGetItem(BaseTestCase):
+class TestGetItem(NoSocketsTestCase):
     """
     Test the `get_item` template tag
     """

@@ -11,7 +11,7 @@ from allianceauth.services.hooks import get_extension_logger
 # AA Fleet Finder
 from fleetfinder.providers.applogger import AppLogger
 
-logger = AppLogger(my_logger=get_extension_logger(__name__))
+logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 
 @register.filter

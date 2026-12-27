@@ -12,6 +12,9 @@ from django.utils import timezone
 # Django ESI
 from esi.exceptions import HTTPClientError
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Fleet Finder
 from fleetfinder.models import Fleet
 from fleetfinder.tasks import (
@@ -30,10 +33,9 @@ from fleetfinder.tasks import (
     get_fleet_composition,
     send_fleet_invitation,
 )
-from fleetfinder.tests import BaseTestCase
 
 
-class TestFleetViewAggregateClass(BaseTestCase):
+class TestFleetViewAggregateClass(NoSocketsTestCase):
     """
     Tests for the FleetViewAggregate class.
     """
@@ -84,7 +86,7 @@ class TestFleetViewAggregateClass(BaseTestCase):
         self.assertEqual(aggregate.aggregate, aggregate_data)
 
 
-class TestHelperSendInvitation(BaseTestCase):
+class TestHelperSendInvitation(NoSocketsTestCase):
     """
     Tests for the _send_invitation helper function.
     """
@@ -135,7 +137,7 @@ class TestHelperSendInvitation(BaseTestCase):
         )
 
 
-class TestHelperCloseEsiFleet(BaseTestCase):
+class TestHelperCloseEsiFleet(NoSocketsTestCase):
     """
     Tests for the _close_esi_fleet helper function.
     """
@@ -157,9 +159,8 @@ class TestHelperCloseEsiFleet(BaseTestCase):
         mock_info.assert_called_once()
         args, kwargs = mock_info.call_args
 
-        self.assertTrue(
-            any("Closing: Test reason" in str(x) for x in args + tuple(kwargs.values()))
-        )
+        self.assertIn("Closing: %s", args[0])
+        self.assertIn("Test reason", args)
 
     def test_does_not_fail_with_empty_reason(self):
         """
@@ -183,7 +184,7 @@ class TestHelperCloseEsiFleet(BaseTestCase):
         )
 
 
-class TestHelperEsiFleetErrorHandling(BaseTestCase):
+class TestHelperEsiFleetErrorHandling(NoSocketsTestCase):
     """
     Tests for the _esi_fleet_error_handling helper function.
     """
@@ -276,7 +277,7 @@ class TestHelperEsiFleetErrorHandling(BaseTestCase):
         mock_fleet.save.assert_called_once()
 
 
-class TestHelperGetFleetAggregate(BaseTestCase):
+class TestHelperGetFleetAggregate(NoSocketsTestCase):
     """
     Tests for the _get_fleet_aggregate helper function.
     """
@@ -334,7 +335,7 @@ class TestHelperGetFleetAggregate(BaseTestCase):
         self.assertEqual(result, {"Cruiser": 1, "Battleship": 1})
 
 
-class TestHelperCheckForEsiFleet(BaseTestCase):
+class TestHelperCheckForEsiFleet(NoSocketsTestCase):
     """
     Tests for the _check_for_esi_fleet helper function.
     """
@@ -357,7 +358,9 @@ class TestHelperCheckForEsiFleet(BaseTestCase):
         }
 
         fleet = Mock(
-            fleet_commander=Mock(character_id=67890), name="Test Fleet", fleet_id=12345
+            fleet_commander=Mock(character_id=67890),
+            name="USS Enterprise",
+            fleet_id=12345,
         )
 
         with patch("fleetfinder.tasks.esi", Mock(client=mock_esi_client)):
@@ -456,7 +459,7 @@ class TestHelperCheckForEsiFleet(BaseTestCase):
         )
 
 
-class TestHelperProcessFleet(BaseTestCase):
+class TestHelperProcessFleet(NoSocketsTestCase):
     """
     Tests for the _process_fleet helper function.
     """
@@ -470,7 +473,7 @@ class TestHelperProcessFleet(BaseTestCase):
         """
 
         mock_fleet = MagicMock()
-        mock_fleet.name = "Test Fleet"
+        mock_fleet.name = "USS Enterprise"
         mock_fleet.fleet_commander.character_id = 12345
         mock_fleet.fleet_id = 67890
 
@@ -518,7 +521,7 @@ class TestHelperProcessFleet(BaseTestCase):
         """
 
         mock_fleet = MagicMock()
-        mock_fleet.name = "Test Fleet"
+        mock_fleet.name = "USS Enterprise"
         mock_fleet.fleet_commander.character_id = 12345
         mock_fleet.fleet_id = 67890
 
@@ -545,7 +548,7 @@ class TestHelperProcessFleet(BaseTestCase):
         """
 
         mock_fleet = MagicMock()
-        mock_fleet.name = "Test Fleet"
+        mock_fleet.name = "USS Enterprise"
         mock_fleet.fleet_commander.character_id = 12345
         mock_fleet.fleet_id = 67890
 
@@ -570,7 +573,7 @@ class TestHelperProcessFleet(BaseTestCase):
         )
 
 
-class TestSendFleetInvitation(BaseTestCase):
+class TestSendFleetInvitation(NoSocketsTestCase):
     """
     Tests for the send_fleet_invitation function.
     """
@@ -660,7 +663,7 @@ class TestSendFleetInvitation(BaseTestCase):
                     send_fleet_invitation(fleet_id=67890, character_ids=[111, 222, 333])
 
 
-class TestCheckFleetAdverts(BaseTestCase):
+class TestCheckFleetAdverts(NoSocketsTestCase):
     """
     Tests for the check_fleet_adverts function.
     """
@@ -716,7 +719,7 @@ class TestCheckFleetAdverts(BaseTestCase):
 
         check_fleet_adverts()
 
-        mock_logger.assert_any_call("Processing 2 registered fleets...")
+        mock_logger.assert_any_call("Processing %s registered fleets...", 2)
         mock_process_fleet.assert_any_call(fleet=mock_fleet_1)
         mock_process_fleet.assert_any_call(fleet=mock_fleet_2)
 
@@ -745,11 +748,11 @@ class TestCheckFleetAdverts(BaseTestCase):
 
         check_fleet_adverts()
 
-        mock_logger.assert_called_once_with("Processing 0 registered fleets...")
+        mock_logger.assert_called_once_with("Processing %s registered fleets...", 0)
         mock_process_fleet.assert_not_called()
 
 
-class TestHelperMakeNameLookup(BaseTestCase):
+class TestHelperMakeNameLookup(NoSocketsTestCase):
     """
     Tests for the _make_name_lookup helper function.
     """
@@ -860,7 +863,7 @@ class TestHelperMakeNameLookup(BaseTestCase):
         self.assertEqual(result, expected_output)
 
 
-class TestHelperFetchChunk(BaseTestCase):
+class TestHelperFetchChunk(NoSocketsTestCase):
     """
     Tests for the _fetch_chunk helper function.
     """
@@ -958,7 +961,7 @@ class TestHelperFetchChunk(BaseTestCase):
         self.assertEqual(result, [])
 
 
-class TestGetFleetComposition(BaseTestCase):
+class TestGetFleetComposition(NoSocketsTestCase):
     """
     Tests for the get_fleet_composition function.
     """
@@ -974,7 +977,7 @@ class TestGetFleetComposition(BaseTestCase):
         mock_fleet = MagicMock()
         mock_fleet.fleet_commander.character_id = 1
         mock_fleet.fleet_commander.character_name = "Commander"
-        mock_fleet.name = "Test Fleet"
+        mock_fleet.name = "USS Enterprise"
         mock_fleet.fleet_id = 67890
 
         mock_token = MagicMock()
@@ -1102,8 +1105,11 @@ class TestGetFleetComposition(BaseTestCase):
         # Minimal fleet object returned by Fleet.objects.get(...)
         fleet = Mock(
             fleet_id=42,
-            name="Test Fleet",
-            fleet_commander=Mock(character_id=1, character_name="Commander"),
+            name="USS Enterprise",
+            fleet_commander=Mock(
+                character_id=1,
+                character_name="Jean Luc Picard",
+            ),
         )
 
         with (
@@ -1117,13 +1123,17 @@ class TestGetFleetComposition(BaseTestCase):
                 get_fleet_composition(42)
 
             # Ensure an error was logged with the expected content
-            expected = "Failed to get fleet composition for fleet 42"
             found = False
 
             for call in mock_logger.method_calls:
                 name, args, kwargs = call
 
-                if name == "error" and args and expected in str(args[0]):
+                if (
+                    name == "error"
+                    and args
+                    and "Failed to get fleet composition" in str(args[0])
+                    and 42 in args
+                ):
                     found = True
 
                     break
