@@ -56,7 +56,7 @@ def _dt_to_iso(dt: datetime.datetime) -> str:
     return r
 
 
-class FleetfinderTestViews(NoSocketsTestCase):
+class FleetfinderTestMixin:
     """
     Base test case for Fleet Finder views.
     This class sets up the necessary users and fleet ID for testing.
@@ -65,8 +65,7 @@ class FleetfinderTestViews(NoSocketsTestCase):
     The fleet ID is set to a predefined value for testing purposes.
     """
 
-    @classmethod
-    def setUp(cls):
+    def setUp(self) -> None:
         """
         Set up the test case.
 
@@ -74,67 +73,123 @@ class FleetfinderTestViews(NoSocketsTestCase):
         :rtype:
         """
 
-        cls.id_character_with_manage_perms = random_id()
-        cls.id_character_with_basic_acces_perms = random_id()
+        super().setUp()
+        self.id_character_with_manage_perms = random_id()
+        self.id_character_with_basic_acces_perms = random_id()
 
-        cls.user_with_manage_perms = AuthUtils.create_user(
-            username="Jean Luc Picard",
+        self.user_with_manage_perms = AuthUtils.create_user(
+            username="Jean-Luc Picard",
+            disconnect_signals=True,
         )
         AuthUtils.add_main_character_2(
-            user=cls.user_with_manage_perms,
-            name="Jean Luc Picard",
-            character_id=cls.id_character_with_manage_perms,
+            user=self.user_with_manage_perms,
+            name="Jean-Luc Picard",
+            character_id=self.id_character_with_manage_perms,
             corp_id=2001,
             corp_name="United Federation of Planets",
             corp_ticker="UFP",
             alliance_id=3001,
             alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
         manage_permissions = [
             AuthUtils.get_permission_by_name(perm="fleetfinder.access_fleetfinder"),
             AuthUtils.get_permission_by_name(perm="fleetfinder.manage_fleets"),
         ]
-        cls.user_with_manage_perms = AuthUtils.add_permissions_to_user(
+        self.user_with_manage_perms = AuthUtils.add_permissions_to_user(
             perms=manage_permissions,
-            user=cls.user_with_manage_perms,
+            user=self.user_with_manage_perms,
         )
 
-        cls.user_with_basic_acces_perms = AuthUtils.create_user(
+        self.user_with_basic_acces_perms = AuthUtils.create_user(
             username="William Riker",
+            disconnect_signals=True,
         )
         AuthUtils.add_main_character_2(
-            user=cls.user_with_basic_acces_perms,
+            user=self.user_with_basic_acces_perms,
             name="William Riker",
-            character_id=cls.id_character_with_basic_acces_perms,
+            character_id=self.id_character_with_basic_acces_perms,
             corp_id=2001,
             corp_name="United Federation of Planets",
             corp_ticker="UFP",
             alliance_id=3001,
             alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
         access_permission = AuthUtils.get_permission_by_name(
             perm="fleetfinder.access_fleetfinder"
         )
-        cls.user_with_basic_acces_perms = AuthUtils.add_permissions_to_user(
+        self.user_with_basic_acces_perms = AuthUtils.add_permissions_to_user(
             perms=[access_permission],
-            user=cls.user_with_basic_acces_perms,
+            user=self.user_with_basic_acces_perms,
         )
 
-        cls.fleet_created_at = now()
+        self.fleet_created_at = now()
 
-        cls.fleet = Fleet(
+        self.fleet = Fleet(
             fleet_id=12345,
             name="Starfleet",
-            fleet_commander=cls.user_with_manage_perms.profile.main_character,
-            created_at=cls.fleet_created_at,
+            fleet_commander=self.user_with_manage_perms.profile.main_character,
+            created_at=self.fleet_created_at,
             is_free_move=False,
         )
-        cls.fleet.save()
+        self.fleet.save()
 
-        cls.fleet_id = 12345
+        self.fleet_id = 12345
 
 
-class TestHelperGetAndValidateFleet(FleetfinderTestViews):
+class TestDashboardAccess(FleetfinderTestMixin, NoSocketsTestCase):
+    """
+    Tests for accessing the fleetfinder dashboard.
+    """
+
+    def test_has_no_access(self) -> None:
+        """
+        Test that a user without the necessary permissions cannot access the fleetfinder dashboard.
+
+        :return: None
+        """
+
+        user = AuthUtils.create_user(
+            username="Miles O'Brien",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=user,
+            name="Miles O'Brien",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="United Federation of Planets",
+            corp_ticker="UFP",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.client.force_login(user=user)
+
+        response = self.client.get(
+            path=reverse(viewname="fleetfinder:dashboard"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.FORBIDDEN)
+
+    def test_has_access(self) -> None:
+        """
+        Test that a user with the necessary permissions can access the fleetfinder dashboard.
+
+        :return: None
+        """
+
+        self.client.force_login(user=self.user_with_basic_acces_perms)
+
+        response = self.client.get(
+            path=reverse(viewname="fleetfinder:dashboard"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+
+
+class TestGetAndValidateFleet(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Tests for the _get_and_validate_fleet helper function.
     """
@@ -143,8 +198,8 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         """
         Test that the _get_and_validate_fleet function retrieves fleet information successfully.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_token = MagicMock(character_id=12345)
@@ -167,8 +222,8 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         """
         Test that the _get_and_validate_fleet function raises a ValueError when fleet is not found.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_token = MagicMock(character_id=12345)
@@ -180,7 +235,7 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
 
         with patch("fleetfinder.views.esi", new=esi_stub):
             esi_stub.client.Fleets.GetCharactersCharacterIdFleet.side_effect = (
-                HTTPClientError(404, {}, {})
+                HTTPClientError(HTTPStatus.NOT_FOUND, {}, {})
             )
 
             with self.assertRaises(ValueError) as context:
@@ -192,8 +247,8 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         """
         Test that the _get_and_validate_fleet function raises a RuntimeError on unexpected exceptions.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_token = MagicMock(character_id=12345)
@@ -217,8 +272,8 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         """
         Test that the _get_and_validate_fleet function raises a ValueError when fleet ID is missing.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_token = MagicMock(character_id=12345)
@@ -244,8 +299,8 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         """
         Test that the _get_and_validate_fleet function raises a ValueError when the user is not the fleet boss.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_token = MagicMock(character_id=12345)
@@ -273,7 +328,7 @@ class TestHelperGetAndValidateFleet(FleetfinderTestViews):
         self.assertIn("Commander is not the fleet boss", str(context.exception))
 
 
-class TestAjaxDashboardView(FleetfinderTestViews):
+class TestAjaxDashboardView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the ajax_dashboard view in the Fleet Finder application.
     This view is responsible for rendering the dashboard with fleet data.
@@ -291,10 +346,10 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         Test that the ajax_dashboard view renders the dashboard with fleet data
         when the user has basic access permissions.
 
-        :param mock_get_characters:
-        :type mock_get_characters:
-        :return:
-        :rtype:
+        :param mock_get_characters: Mock for get_all_characters_from_user
+        :type mock_get_characters: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_characters.return_value = [
@@ -312,8 +367,8 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         expected_response = [
             {
                 "fleet_commander": {
-                    "html": f'<img class="rounded eve-character-portrait" src="https://images.evetech.net/characters/{self.id_character_with_manage_perms}/portrait?size=32" alt="Jean Luc Picard" loading="lazy">Jean Luc Picard',
-                    "sort": "Jean Luc Picard",
+                    "html": f'<img class="rounded eve-character-portrait" src="https://images.evetech.net/characters/{self.id_character_with_manage_perms}/portrait?size=32" alt="Jean-Luc Picard" loading="lazy">Jean-Luc Picard',
+                    "sort": "Jean-Luc Picard",
                 },
                 "fleet_name": "Starfleet",
                 "created_at": _dt_to_iso(self.fleet_created_at),
@@ -323,7 +378,7 @@ class TestAjaxDashboardView(FleetfinderTestViews):
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertIn("Starfleet", response.json()[0]["fleet_name"])
-        self.assertIn("Jean Luc Picard", response.json()[0]["fleet_commander"]["html"])
+        self.assertIn("Jean-Luc Picard", response.json()[0]["fleet_commander"]["html"])
         self.assertEqual(response.json(), expected_response)
 
     @patch("fleetfinder.views.get_all_characters_from_user")
@@ -334,10 +389,10 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         Test that the ajax_dashboard view renders the dashboard with fleet data
         when the user has manage access permissions.
 
-        :param mock_get_characters:
-        :type mock_get_characters:
-        :return:
-        :rtype:
+        :param mock_get_characters: Mock for get_all_characters_from_user
+        :type mock_get_characters: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_characters.return_value = [
@@ -357,8 +412,8 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         expected_response = [
             {
                 "fleet_commander": {
-                    "html": f'<img class="rounded eve-character-portrait" src="https://images.evetech.net/characters/{self.id_character_with_manage_perms}/portrait?size=32" alt="Jean Luc Picard" loading="lazy">Jean Luc Picard',
-                    "sort": "Jean Luc Picard",
+                    "html": f'<img class="rounded eve-character-portrait" src="https://images.evetech.net/characters/{self.id_character_with_manage_perms}/portrait?size=32" alt="Jean-Luc Picard" loading="lazy">Jean-Luc Picard',
+                    "sort": "Jean-Luc Picard",
                 },
                 "fleet_name": "Starfleet",
                 "created_at": _dt_to_iso(self.fleet_created_at),
@@ -372,7 +427,7 @@ class TestAjaxDashboardView(FleetfinderTestViews):
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertIn("Starfleet", response.json()[0]["fleet_name"])
-        self.assertIn("Jean Luc Picard", response.json()[0]["fleet_commander"]["html"])
+        self.assertIn("Jean-Luc Picard", response.json()[0]["fleet_commander"]["html"])
         self.assertEqual(response.json(), expected_response)
 
     @patch("fleetfinder.views.get_all_characters_from_user")
@@ -380,10 +435,10 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         """
         Test that the ajax_dashboard view returns an empty list when no fleets are available.
 
-        :param mock_get_characters:
-        :type mock_get_characters:
-        :return:
-        :rtype:
+        :param mock_get_characters: Mock for get_all_characters_from_user
+        :type mock_get_characters: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_characters.return_value = [
@@ -404,10 +459,10 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         """
         Test that the ajax_dashboard view filters fleets based on the user's groups.
 
-        :param mock_get_characters:
-        :type mock_get_characters:
-        :return:
-        :rtype:
+        :param mock_get_characters: Mock for get_all_characters_from_user
+        :type mock_get_characters: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_characters.return_value = [
@@ -428,7 +483,7 @@ class TestAjaxDashboardView(FleetfinderTestViews):
         self.assertIn("Starfleet", response.json()[0]["fleet_name"])
 
 
-class TestCreateFleetView(FleetfinderTestViews):
+class TestCreateFleetView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the create_fleet view in the Fleet Finder application.
     This view is responsible for creating new fleet adverts.
@@ -438,8 +493,8 @@ class TestCreateFleetView(FleetfinderTestViews):
         """
         Test that the create_fleet view redirects to the dashboard when token validation fails.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -464,8 +519,8 @@ class TestCreateFleetView(FleetfinderTestViews):
         """
         Test that the create_fleet view redirects to the dashboard on a GET request.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="GET", user=self.user_with_manage_perms)
@@ -490,8 +545,8 @@ class TestCreateFleetView(FleetfinderTestViews):
         """
         Test that the create_fleet view renders the create fleet template on a valid POST request.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
         mock_request = MagicMock(method="POST", user=MagicMock())
         mock_request.session = MagicMock(
@@ -516,7 +571,7 @@ class TestCreateFleetView(FleetfinderTestViews):
             )
 
 
-class TestJoinFleetView(FleetfinderTestViews):
+class TestJoinFleetView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the join_fleet view in the Fleet Finder application.
     This view is responsible for allowing users to join a fleet.
@@ -528,8 +583,8 @@ class TestJoinFleetView(FleetfinderTestViews):
         """
         Test that the join_fleet view redirects to the dashboard if the fleet is not found.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="GET", user=MagicMock())
@@ -546,8 +601,8 @@ class TestJoinFleetView(FleetfinderTestViews):
         """
         Test that the join_fleet view redirects to the dashboard on a POST request and sends fleet invitations.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -574,15 +629,15 @@ class TestJoinFleetView(FleetfinderTestViews):
         """
         Test that the join_fleet view renders the join fleet template with characters on a GET request.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="GET", user=MagicMock())
         mock_request.user.groups.all.return_value = []
         mock_request.user.__str__.return_value = "test_user"
         mock_characters = [
-            MagicMock(character_name="Jean Luc Picard"),
+            MagicMock(character_name="Jean-Luc Picard"),
             MagicMock(character_name="William Riker"),
         ]
 
@@ -607,7 +662,7 @@ class TestJoinFleetView(FleetfinderTestViews):
             )
 
 
-class TestSaveFleetView(FleetfinderTestViews):
+class TestSaveFleetView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the save_fleet view in the Fleet Finder application.
     This view is responsible for saving fleet details.
@@ -618,8 +673,8 @@ class TestSaveFleetView(FleetfinderTestViews):
         """
         Test that the save_fleet view redirects to the dashboard if the request method is not POST.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="GET", user=MagicMock())
@@ -632,8 +687,8 @@ class TestSaveFleetView(FleetfinderTestViews):
         """
         Test that the save_fleet view creates a new fleet with valid data.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -679,8 +734,8 @@ class TestSaveFleetView(FleetfinderTestViews):
         """
         Test that the save_fleet view updates an existing fleet with valid data.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -728,8 +783,8 @@ class TestSaveFleetView(FleetfinderTestViews):
         """
         Test that the save_fleet view handles HTTPClientError during fleet creation.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -759,7 +814,9 @@ class TestSaveFleetView(FleetfinderTestViews):
             patch("fleetfinder.views.esi", new=esi_stub),
         ):
             mock_get_token.return_value = MagicMock()
-            mock_validate_fleet.side_effect = HTTPClientError(400, {}, {})
+            mock_validate_fleet.side_effect = HTTPClientError(
+                HTTPStatus.BAD_REQUEST, {}, {}
+            )
             mock_eve_get.return_value = MagicMock(
                 character_id=int(post_data["character_id"])
             )
@@ -773,8 +830,8 @@ class TestSaveFleetView(FleetfinderTestViews):
         """
         Test that the save_fleet view handles ValueError during fleet creation.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", user=MagicMock())
@@ -815,7 +872,7 @@ class TestSaveFleetView(FleetfinderTestViews):
         self.assertEqual(response.url, reverse("fleetfinder:dashboard"))
 
 
-class TestFleetEditView(FleetfinderTestViews):
+class TestFleetEditView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the edit_fleet view in the Fleet Finder application.
     This view is responsible for editing fleet details.
@@ -829,12 +886,12 @@ class TestFleetEditView(FleetfinderTestViews):
         """
         Test that the edit_fleet view renders the correct template and context.
 
-        :param mock_filter_groups:
-        :type mock_filter_groups:
-        :param mock_get_fleet:
-        :type mock_get_fleet:
-        :return:
-        :rtype:
+        :param mock_filter_groups: Mock for AuthGroup.objects.filter
+        :type mock_filter_groups: MagicMock
+        :param mock_get_fleet: Mock for Fleet.objects.get
+        :type mock_get_fleet: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet.return_value = self.fleet
@@ -860,10 +917,10 @@ class TestFleetEditView(FleetfinderTestViews):
         """
         Test that the edit_fleet view redirects to the dashboard if the fleet does not exist.
 
-        :param mock_get_fleet:
-        :type mock_get_fleet:
-        :return:
-        :rtype:
+        :param mock_get_fleet: Mock for Fleet.objects.get
+        :type mock_get_fleet: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet.side_effect = Fleet.DoesNotExist
@@ -876,7 +933,7 @@ class TestFleetEditView(FleetfinderTestViews):
         self.assertRedirects(response, reverse("fleetfinder:dashboard"))
 
 
-class TestFleetDetailsView(FleetfinderTestViews):
+class TestFleetDetailsView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the fleet_details view in the Fleet Finder application.
     This view is responsible for rendering the fleet details page.
@@ -890,10 +947,10 @@ class TestFleetDetailsView(FleetfinderTestViews):
         """
         Test that the fleet_details view renders the correct template.
 
-        :param mock_get_fleet:
-        :type mock_get_fleet:
-        :return:
-        :rtype:
+        :param mock_get_fleet: Mock for Fleet.objects.get
+        :type mock_get_fleet: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet.return_value = Fleet(fleet_id=self.fleet_id)
@@ -910,10 +967,10 @@ class TestFleetDetailsView(FleetfinderTestViews):
         """
         Test that the fleet_details view requires the user to have the 'fleetfinder.manage_fleets' permission.
 
-        :param mock_get_fleet:
-        :type mock_get_fleet:
-        :return:
-        :rtype:
+        :param mock_get_fleet: Mock for Fleet.objects.get
+        :type mock_get_fleet: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet.return_value = Fleet(fleet_id=self.fleet_id)
@@ -928,8 +985,8 @@ class TestFleetDetailsView(FleetfinderTestViews):
         """
         Test that the fleet_details view redirects to the dashboard if the fleet does not exist.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         self.client.force_login(self.user_with_manage_perms)
@@ -940,7 +997,7 @@ class TestFleetDetailsView(FleetfinderTestViews):
         self.assertEqual(response.url, reverse("fleetfinder:dashboard"))
 
 
-class TestAjaxFleetDetailsView(FleetfinderTestViews):
+class TestAjaxFleetDetailsView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the ajax_fleet_details view in the Fleet Finder application.
     This view is responsible for returning fleet details in JSON format.
@@ -952,10 +1009,10 @@ class TestAjaxFleetDetailsView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_details view returns the correct fleet details.
 
-        :param mock_get_fleet_composition:
-        :type mock_get_fleet_composition:
-        :return:
-        :rtype:
+        :param mock_get_fleet_composition: Mock for get_fleet_composition
+        :type mock_get_fleet_composition: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet_composition.return_value = SimpleNamespace(
@@ -988,10 +1045,10 @@ class TestAjaxFleetDetailsView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_details view handles an empty fleet correctly.
 
-        :param mock_get_fleet_composition:
-        :type mock_get_fleet_composition:
-        :return:
-        :rtype:
+        :param mock_get_fleet_composition: Mock for get_fleet_composition
+        :type mock_get_fleet_composition: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet_composition.return_value = SimpleNamespace(
@@ -1014,10 +1071,10 @@ class TestAjaxFleetDetailsView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_details view returns an error when the fleet does not exist.
 
-        :param mock_get_fleet_composition:
-        :type mock_get_fleet_composition:
-        :return:
-        :rtype:
+        :param mock_get_fleet_composition: Mock for get_fleet_composition
+        :type mock_get_fleet_composition: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet_composition.side_effect = Fleet.DoesNotExist
@@ -1038,10 +1095,10 @@ class TestAjaxFleetDetailsView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_details view returns an error when a runtime error occurs.
 
-        :param mock_get_fleet_composition:
-        :type mock_get_fleet_composition:
-        :return:
-        :rtype:
+        :param mock_get_fleet_composition: Mock for get_fleet_composition
+        :type mock_get_fleet_composition: MagicMock
+        :return: None
+        :rtype: None
         """
 
         mock_get_fleet_composition.side_effect = RuntimeError("Unexpected error")
@@ -1058,7 +1115,7 @@ class TestAjaxFleetDetailsView(FleetfinderTestViews):
         )
 
 
-class TestAjaxFleetKickMemberView(FleetfinderTestViews):
+class TestAjaxFleetKickMemberView(FleetfinderTestMixin, NoSocketsTestCase):
     """
     Test the ajax_fleet_kick_member view in the Fleet Finder application.
     This view is responsible for kicking a member from a fleet.
@@ -1069,8 +1126,8 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_kick_member view returns a 405 status code if the request method is not POST.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="GET", user=MagicMock())
@@ -1086,8 +1143,8 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_kick_member view returns a 404 status code if the fleet does not exist.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", body=json.dumps({"memberId": 123}))
@@ -1106,8 +1163,8 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_kick_member view returns a 400 status code if the member ID is missing.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", body=json.dumps({}))
@@ -1126,8 +1183,8 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_kick_member view returns a 400 status code if the request body is invalid.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", body="invalid_json")
@@ -1146,8 +1203,8 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         """
         Test that the ajax_fleet_kick_member view returns a 404 status code if the member is not found in the fleet.
 
-        :return:
-        :rtype:
+        :return: None
+        :rtype: None
         """
 
         mock_request = MagicMock(method="POST", body=json.dumps({"memberId": 123}))
@@ -1155,7 +1212,7 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
             client=SimpleNamespace(
                 Fleets=SimpleNamespace(
                     DeleteFleetsFleetIdMembersMemberId=MagicMock(
-                        side_effect=HTTPClientError(404, {}, {})
+                        side_effect=HTTPClientError(HTTPStatus.NOT_FOUND, {}, {})
                     )
                 )
             )
@@ -1175,12 +1232,21 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         )
 
     def test_returns_esi_error_when_unexpected_http_error_occurs(self):
+        """
+        Test that the ajax_fleet_kick_member view returns an error when an unexpected HTTP error occurs.
+
+        :return: None
+        :rtype: None
+        """
+
         mock_request = MagicMock(method="POST", body=json.dumps({"memberId": 123}))
         esi_stub = SimpleNamespace(
             client=SimpleNamespace(
                 Fleets=SimpleNamespace(
                     DeleteFleetsFleetIdMembersMemberId=MagicMock(
-                        side_effect=HTTPClientError(500, {}, {})
+                        side_effect=HTTPClientError(
+                            HTTPStatus.INTERNAL_SERVER_ERROR, {}, {}
+                        )
                     )
                 )
             )
@@ -1204,6 +1270,13 @@ class TestAjaxFleetKickMemberView(FleetfinderTestViews):
         )
 
     def test_successfully_kicks_member_from_fleet(self):
+        """
+        Test that the ajax_fleet_kick_member view successfully kicks a member from the fleet.
+
+        :return: None
+        :rtype: None
+        """
+
         mock_request = MagicMock(method="POST", body=json.dumps({"memberId": 123}))
         esi_stub = SimpleNamespace(
             client=SimpleNamespace(

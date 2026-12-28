@@ -13,7 +13,7 @@ from fleetfinder import __title__
 from fleetfinder.providers.applogger import AppLogger
 
 
-class TestAppLogger(NoSocketsTestCase):
+class TestAppLoggerProcess(NoSocketsTestCase):
     """
     Test the AppLogger provider.
     """
