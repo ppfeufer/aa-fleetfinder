@@ -12,7 +12,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 from fleetfinder.app_settings import debug_enabled
 
 
-class TestSettings(NoSocketsTestCase):
+class TestDebugEnabled(NoSocketsTestCase):
     """
     Test the settings
     """

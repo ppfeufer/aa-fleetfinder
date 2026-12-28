@@ -30,7 +30,7 @@ from fleetfinder import (
 )
 
 
-class TestUserAgent(NoSocketsTestCase):
+class TestESIUserAgent(NoSocketsTestCase):
     """
     Test suite for verifying the `User-Agent` header in ESI requests.
     """

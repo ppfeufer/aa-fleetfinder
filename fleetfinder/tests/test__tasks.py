@@ -4,6 +4,7 @@ Tests for the fleetfinder.tasks module.
 
 # Standard Library
 from datetime import timedelta
+from http import HTTPStatus
 from unittest.mock import MagicMock, Mock, patch
 
 # Django
@@ -35,7 +36,7 @@ from fleetfinder.tasks import (
 )
 
 
-class TestFleetViewAggregateClass(NoSocketsTestCase):
+class TestFleetViewAggregate(NoSocketsTestCase):
     """
     Tests for the FleetViewAggregate class.
     """
@@ -86,7 +87,7 @@ class TestFleetViewAggregateClass(NoSocketsTestCase):
         self.assertEqual(aggregate.aggregate, aggregate_data)
 
 
-class TestHelperSendInvitation(NoSocketsTestCase):
+class TestSendInvitation(NoSocketsTestCase):
     """
     Tests for the _send_invitation helper function.
     """
@@ -137,7 +138,7 @@ class TestHelperSendInvitation(NoSocketsTestCase):
         )
 
 
-class TestHelperCloseEsiFleet(NoSocketsTestCase):
+class TestCloseEsiFleet(NoSocketsTestCase):
     """
     Tests for the _close_esi_fleet helper function.
     """
@@ -184,7 +185,7 @@ class TestHelperCloseEsiFleet(NoSocketsTestCase):
         )
 
 
-class TestHelperEsiFleetErrorHandling(NoSocketsTestCase):
+class TestEsiFleetErrorHandling(NoSocketsTestCase):
     """
     Tests for the _esi_fleet_error_handling helper function.
     """
@@ -277,7 +278,7 @@ class TestHelperEsiFleetErrorHandling(NoSocketsTestCase):
         mock_fleet.save.assert_called_once()
 
 
-class TestHelperGetFleetAggregate(NoSocketsTestCase):
+class TestGetFleetAggregate(NoSocketsTestCase):
     """
     Tests for the _get_fleet_aggregate helper function.
     """
@@ -335,7 +336,7 @@ class TestHelperGetFleetAggregate(NoSocketsTestCase):
         self.assertEqual(result, {"Cruiser": 1, "Battleship": 1})
 
 
-class TestHelperCheckForEsiFleet(NoSocketsTestCase):
+class TestCheckForEsiFleet(NoSocketsTestCase):
     """
     Tests for the _check_for_esi_fleet helper function.
     """
@@ -383,7 +384,9 @@ class TestHelperCheckForEsiFleet(NoSocketsTestCase):
 
         # concrete response whose .result() raises an instance of HTTPClientError (404)
         mock_response = MagicMock()
-        mock_response.result.side_effect = HTTPClientError(404, {}, b"")
+        mock_response.result.side_effect = HTTPClientError(
+            HTTPStatus.NOT_FOUND, {}, b""
+        )
 
         mock_client = MagicMock()
         mock_client.Fleets.GetCharactersCharacterIdFleet.return_value = mock_response
@@ -414,7 +417,9 @@ class TestHelperCheckForEsiFleet(NoSocketsTestCase):
 
         # concrete response whose .result() raises an instance of HTTPClientError (403)
         mock_response = MagicMock()
-        mock_response.result.side_effect = HTTPClientError(403, {}, b"")
+        mock_response.result.side_effect = HTTPClientError(
+            HTTPStatus.FORBIDDEN, {}, b""
+        )
 
         mock_client = MagicMock()
         mock_client.Fleets.GetCharactersCharacterIdFleet.return_value = mock_response
@@ -459,7 +464,7 @@ class TestHelperCheckForEsiFleet(NoSocketsTestCase):
         )
 
 
-class TestHelperProcessFleet(NoSocketsTestCase):
+class TestProcessFleet(NoSocketsTestCase):
     """
     Tests for the _process_fleet helper function.
     """
@@ -752,7 +757,7 @@ class TestCheckFleetAdverts(NoSocketsTestCase):
         mock_process_fleet.assert_not_called()
 
 
-class TestHelperMakeNameLookup(NoSocketsTestCase):
+class TestMakeNameLookup(NoSocketsTestCase):
     """
     Tests for the _make_name_lookup helper function.
     """
@@ -863,7 +868,7 @@ class TestHelperMakeNameLookup(NoSocketsTestCase):
         self.assertEqual(result, expected_output)
 
 
-class TestHelperFetchChunk(NoSocketsTestCase):
+class TestFetchChunk(NoSocketsTestCase):
     """
     Tests for the _fetch_chunk helper function.
     """
@@ -1108,7 +1113,7 @@ class TestGetFleetComposition(NoSocketsTestCase):
             name="USS Enterprise",
             fleet_commander=Mock(
                 character_id=1,
-                character_name="Jean Luc Picard",
+                character_name="Jean-Luc Picard",
             ),
         )
 

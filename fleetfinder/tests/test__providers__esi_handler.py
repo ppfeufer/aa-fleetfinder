@@ -19,7 +19,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 from fleetfinder.providers.esi_handler import ESIHandler
 
 
-class TestHandlerEsi(NoSocketsTestCase):
+class TestESIHandlerResult(NoSocketsTestCase):
     """
     Test ESI handler functions
     """
