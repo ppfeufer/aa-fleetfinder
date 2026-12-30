@@ -1,3 +1,5 @@
-{% load sri %}
+{% load fleetfinder static %}
 
-{% sri_static "fleetfinder/libs/slim-select/2.6.0/js/slimselect.min.js" %}
+{% with slim_select_js="fleetfinder/libs/slim-select/2.6.0/js/slimselect.min.js" %}
+    <script src="{% static slim_select_js %}"{% fleetfinder_sri slim_select_js %}></script>
+{% endwith %}

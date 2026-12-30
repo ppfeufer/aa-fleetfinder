@@ -1,3 +1,5 @@
-{% load sri %}
+{% load fleetfinder static %}
 
-{% sri_static "fleetfinder/libs/slim-select/2.6.0/css/slimselect.min.css" %}
+{% with slim_select_css="fleetfinder/libs/slim-select/2.6.0/css/slimselect.min.css" %}
+    <link rel="stylesheet" href="{% static slim_select_css %}"{% fleetfinder_sri slim_select_css %}>
+{% endwith %}

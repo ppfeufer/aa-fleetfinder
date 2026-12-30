@@ -1,3 +1,5 @@
-{% load sri %}
+{% load fleetfinder static %}
 
-{% sri_static "fleetfinder/css/fleetfinder.min.css" %}
+{% with fleetfinder_css="fleetfinder/css/fleetfinder.min.css" %}
+    <link rel="stylesheet" href="{% static fleetfinder_css %}"{% fleetfinder_sri fleetfinder_css %}>
+{% endwith %}
