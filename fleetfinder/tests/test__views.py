@@ -23,7 +23,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Fleet Finder
 from fleetfinder.models import Fleet
-from fleetfinder.tests import random_id
+from fleetfinder.tests.fixtures.randomise import random_id
 from fleetfinder.views import (
     _get_and_validate_fleet,
     ajax_fleet_kick_member,
