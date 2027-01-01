@@ -1,11 +1,11 @@
-{% load fleetfinder static %}
+{% load aa_sri static %}
 
 {% with fleetfinder_js="fleetfinder/js/fleetfinder.min.js" %}
-    <script src="{% static fleetfinder_js %}"{% fleetfinder_sri fleetfinder_js %}></script>
+    <script src="{% static fleetfinder_js %}"{% aa_sri fleetfinder_js %}></script>
 {% endwith %}
 
 {% if view %}
     {% with view_script_path="fleetfinder/js/fleetfinder-"|add:view|add:".min.js" %}
-        <script src="{% static view_script_path %}"{% fleetfinder_sri view_script_path %}></script>
+        <script src="{% static view_script_path %}"{% aa_sri view_script_path %}></script>
     {% endwith %}
 {% endif %}
